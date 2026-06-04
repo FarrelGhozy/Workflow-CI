@@ -1,0 +1,51 @@
+name: CI Workflow - Train Model
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'MLProject/**'
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy scikit-learn mlflow==2.19.0 joblib
+
+    - name: Train model with MLflow
+      id: train
+      run: |
+        cd MLProject
+        python modelling.py
+        echo "RUN_ID=$(cat run_id.txt)" >> $GITHUB_OUTPUT
+
+    - name: Upload model artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: trained-model
+        path: MLProject/model/
+
+    - name: Upload MLflow runs
+      uses: actions/upload-artifact@v4
+      with:
+        name: mlflow-runs
+        path: MLProject/mlruns/
+
+    - name: Upload trained model as release asset
+      uses: actions/upload-artifact@v4
+      with:
+        name: trained-model-pkl
+        path: MLProject/model/model.pkl
