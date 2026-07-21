@@ -53,11 +53,15 @@ def main():
 
     os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
     mlflow.set_tracking_uri("file:./mlruns")
-    mlflow.set_experiment("Diabetes_CI_Workflow")
 
     X_train, y_train, X_test, y_test = load_data()
 
-    with mlflow.start_run() as run:
+    run = mlflow.active_run()
+    if run is None:
+        mlflow.set_experiment("Diabetes_CI_Workflow")
+        run = mlflow.start_run()
+
+    with run:
         mlflow.sklearn.autolog()
 
         model = train_model(X_train, y_train)
