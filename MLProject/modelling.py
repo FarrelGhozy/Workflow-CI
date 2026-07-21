@@ -58,8 +58,12 @@ def main():
 
     run = mlflow.active_run()
     if run is None:
-        mlflow.set_experiment("Diabetes_CI_Workflow")
-        run = mlflow.start_run()
+        run_id = os.environ.get("MLFLOW_RUN_ID")
+        if run_id:
+            run = mlflow.start_run(run_id=run_id)
+        else:
+            mlflow.set_experiment("Diabetes_CI_Workflow")
+            run = mlflow.start_run()
 
     with run:
         mlflow.sklearn.autolog()
